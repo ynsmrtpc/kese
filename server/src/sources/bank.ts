@@ -31,17 +31,25 @@ export function parseFxPage(html: string, now = Date.now()): Map<string, Quote> 
 export function parseGoldPage(html: string, now = Date.now()): Map<string, Quote> {
   const $ = cheerio.load(html)
   const out = new Map<string, Quote>()
+  const change = new Map<string, number>() // günlük değişim yüzdesi ("%0,39")
   $('td[data-socket-key]').each((_, td) => {
     const m = $(td).attr('data-socket-key')?.match(/^\d+-(.+)$/)
     const attr = $(td).attr('data-socket-attr')
     const v = parseTr($(td).text())
-    if (!m || !v || (attr !== 'bid' && attr !== 'ask')) return
+    if (!m || v == null) return
+    if (attr === 'c') { change.set(m[1], v); return }
+    if (!v || (attr !== 'bid' && attr !== 'ask')) return
     const q = out.get(m[1]) ?? { bid: 0, ask: null, prevClose: null, fetchedAt: now }
     if (attr === 'bid') q.bid = v
     else q.ask = v
     out.set(m[1], q)
   })
-  for (const [k, q] of out) if (!q.bid) out.delete(k)
+  for (const [k, q] of out) {
+    if (!q.bid) { out.delete(k); continue }
+    // doviz.com önceki kapanışı vermiyor; günlük yüzdeden geri hesaplanır (Truncgil'deki gibi).
+    const c = change.get(k)
+    if (c != null && c > -100) q.prevClose = q.bid / (1 + c / 100)
+  }
   return out
 }
 

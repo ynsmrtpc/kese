@@ -6,4 +6,4 @@ data/*.kese*
 data/uygulama-adi.txt
 data/yedek/
 
-/.omc
+.omc/

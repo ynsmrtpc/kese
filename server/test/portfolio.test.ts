@@ -37,6 +37,9 @@ test('doviz.com parser', () => {
   assert.equal(fx.get('USD')?.bid, 50.6152); assert.equal(fx.get('USD')?.ask, 51.6391)
   const g = parseGoldPage('<table><tr><td data-socket-key="5-gram-altin" data-socket-attr="bid">6.148,85</td><td data-socket-key="5-gram-altin" data-socket-attr="ask">6.273,01</td></tr></table>')
   assert.equal(g.get('gram-altin')?.bid, 6148.85); assert.equal(g.get('gram-altin')?.ask, 6273.01)
+  assert.equal(g.get('gram-altin')?.prevClose, null)
+  const gc = parseGoldPage('<table><tr><td data-socket-key="5-gram-altin" data-socket-attr="bid">6.300,00</td><td data-socket-key="5-gram-altin" data-socket-attr="c">%5,00</td><td data-socket-key="5-gumus" data-socket-attr="bid">80,00</td><td data-socket-key="5-gumus" data-socket-attr="c">%-20,00</td></tr></table>')
+  assert.equal(gc.get('gram-altin')?.prevClose, 6000); assert.equal(gc.get('gumus')?.prevClose, 100)
 })
 test('yahoo / tefas / harem parser', () => {
   const y = parseYahoo({ chart: { result: [{ meta: { regularMarketPrice: 310.5, symbol: 'THYAO.IS' }, indicators: { quote: [{ close: [300, 305, 310.5] }] } }] } })
