@@ -5,5 +5,4 @@ data/*.kese*
 .env
 data/uygulama-adi.txt
 data/yedek/
-
 .omc/
