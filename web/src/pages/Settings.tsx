@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { api, useApiMutation, useBanks, usePortfolio, useSettings } from '../lib/api.ts'
 import { today } from '../lib/format.ts'
 
@@ -56,6 +57,9 @@ export default function SettingsPage() {
             <option value="harem">Elimde (Harem)</option>
             {banks?.map((b) => <option key={b.slug} value={`bank:${b.slug}`}>{b.name}</option>)}
           </select>
+        </Row>
+        <Row title="Fiyat kaynakları" hint="Harem, Truncgil ve bankalardan fiyat gelip gelmediğini tek tek dener.">
+          <Link to="/kaynaklar" className="btn">Test et</Link>
         </Row>
         <Row title="Görünüm">
           <div role="radiogroup" aria-label="Görünüm" className="seg grid-cols-2">

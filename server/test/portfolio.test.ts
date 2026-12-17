@@ -5,7 +5,7 @@ import { parseTr } from '../src/sources/num.ts'
 import { parseFxPage, parseGoldPage } from '../src/sources/bank.ts'
 import { parseYahoo } from '../src/sources/yahoo.ts'
 import { parseTefas } from '../src/sources/tefas.ts'
-import { mergeHarem, getHarem } from '../src/sources/harem.ts'
+import { parseKurDegisim } from '../src/sources/harem.ts'
 
 const tx = (id: number, side: 'buy' | 'sell', quantity: number, p: number, date = '2026-01-01', fee = 0) =>
   ({ id, side, quantity, unit_price_try: p, fee_try: fee, date })
@@ -46,13 +46,17 @@ test('yahoo / tefas / harem parser', () => {
   assert.equal(y?.bid, 310.5); assert.equal(y?.prevClose, 305)
   const t = parseTefas({ resultList: [{ tarih: '2026-12-07', fiyat: 0.915251, fonUnvan: 'X' }, { tarih: '2026-12-08', fiyat: 0.895057, fonUnvan: 'X' }] })
   assert.equal(t?.bid, 0.895057); assert.equal(t?.prevClose, 0.915251)
-  mergeHarem({ data: { USDTRY: { alis: '50.89', satis: '51.014', kapanis: '50.5' } } })
-  mergeHarem({ data: { ALTIN: { alis: 6231.35, satis: 6265.9 } } })
-  assert.equal(getHarem('USDTRY')?.bid, 50.89); assert.equal(getHarem('ALTIN')?.ask, 6265.9)
-  // Harem kapanışı satış bazlı: 22 ayar satış 5855.79 / kapanış 5652.05 = +%3,6; alış da aynı oranda artmış sayılır.
-  mergeHarem({ data: { AYAR22: { alis: '5663.22', satis: '5855.79', kapanis: 5652.05 } } })
-  const a = getHarem('AYAR22')!
-  assert.ok(Math.abs((a.bid / a.prevClose! - 1) * 100 - 3.6046) < 0.001)
+  // kur_degisim: [0] dünün gün sonu, [1] son fiyat; kayıt saati Türkiye saati
+  const h = parseKurDegisim({ error: false, data: { data: [
+    { alis: '51.2430', satis: '51.3040', kayit_tarihi: '2026-12-16 23:59:01' },
+    { alis: '51.2480', satis: '51.2970', kayit_tarihi: '2026-12-17 14:49:01' },
+  ] } })!
+  assert.equal(h.bid, 51.248); assert.equal(h.ask, 51.297); assert.equal(h.prevClose, 51.243)
+  assert.equal(h.fetchedAt, Date.parse('2026-12-17T11:49:01Z'))
+  // Tek kayıt: önceki kapanış yok; boş veri: fiyat yok; error: true: hata
+  assert.equal(parseKurDegisim({ data: { data: [{ alis: 6112.4, satis: 6132.67, kayit_tarihi: '2026-12-17 14:49:01' }] } })?.prevClose, null)
+  assert.equal(parseKurDegisim({ data: { data: [] } }), null)
+  assert.throws(() => parseKurDegisim({ error: true, message: 'geçersiz kod' }), /geçersiz kod/)
 })
 
 const gift = (id: number, quantity: number, date = '2025-06-01') =>

@@ -1,7 +1,7 @@
 import { db, dbAcik } from '../db.ts'
 import type { Quote } from '../types.ts'
 import { gunTR } from '../tarih.ts'
-import { getHarem, haremHazir, haremStatus } from '../sources/harem.ts'
+import { haremGetir } from '../sources/harem.ts'
 import { getTruncgil } from '../sources/fallback.ts'
 import { getBank } from '../sources/bank.ts'
 import { getYahoo } from '../sources/yahoo.ts'
@@ -31,12 +31,14 @@ async function live(a: AssetKey): Promise<Quote | null> {
   if (src === 'yahoo') return getYahoo(code)
   if (src.startsWith('bank:')) return getBank(src.slice(5), type, code)
   if (src === 'tefas') return null // fon fiyatı yalnızca önbellekten okunur, arka planda yenilenir
+  // Harem cevap vermezse (ya da kodu tanımazsa) Truncgil.
+  return (await haremFiyat(type, code)) ?? getTruncgil(haremCode(type, code))
+}
+
+/** Harem fiyatı, yedeğe düşmeden. taze: önbelleği atla (kaynak testi). */
+export function haremFiyat(type: string, code: string, taze = false) {
   const hc = haremCode(type, code)
-  if (!getHarem(hc)) await haremHazir()
-  const h = hc === 'PLATIN' ? platinGram() : getHarem(hc)
-  // Bağlantı açıkken mesaj gelmemesi piyasanın kapalı olduğunu gösterir (hafta sonu); fiyat geçerli.
-  if (h && (haremStatus().connected || Date.now() - h.fetchedAt < 6 * 3600_000)) return h
-  return getTruncgil(hc)
+  return hc === 'PLATIN' ? platinGram(taze) : haremGetir(hc, gunTR(), taze)
 }
 
 const FRESH_MS = 90_000
@@ -81,8 +83,8 @@ export function fundCacheAge(code: string) {
 }
 
 // Harem "PLATIN" kilogram başına USD veriyor; defter gram başına TL ister.
-function platinGram(): Quote | null {
-  const p = getHarem('PLATIN'), u = getHarem('USDTRY')
+async function platinGram(taze = false): Promise<Quote | null> {
+  const p = await haremGetir('PLATIN', gunTR(), taze), u = await haremGetir('USDTRY', gunTR())
   if (!p || !u) return null
   const g = (usdKg: number | null, kur: number | null) => (usdKg != null && kur != null ? (usdKg / 1000) * kur : null)
   return { bid: g(p.bid, u.bid)!, ask: g(p.ask, u.ask ?? u.bid), prevClose: g(p.prevClose, u.prevClose), fetchedAt: Math.max(p.fetchedAt, u.fetchedAt) }

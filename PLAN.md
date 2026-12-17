@@ -8,7 +8,7 @@ Tamamen yerelde çalışan kişisel portföy takip uygulaması: fon, hisse, alt�
 
 - Ortam: Node v26.13.1, npm 11.21.1, Windows 11. Python **kurulu değil**.
 - Arayüz: React 19, TanStack Query (fiyat yenileme/önbellek), React Router, Tailwind CSS v4 + shadcn/ui (Radix), Recharts (grafikler), lucide-react (ikonlar), Inter / IBM Plex Sans + tabular rakamlar.
-- Sunucu: Fastify, `socket.io-client@4` (Harem), `cheerio` (doviz.com HTML), `fast-xml-parser` (TCMB), `node-cron` (zamanlanmış kayıt), `zod` (girdi doğrulama).
+- Sunucu: Fastify, `cheerio` (doviz.com HTML), `fast-xml-parser` (TCMB), `node-cron` (zamanlanmış kayıt), `zod` (girdi doğrulama).
 - Tek komut: kök dizinde `npm run dev` iki süreci `concurrently` ile başlatır (web: 5173, api: 5174; Vite proxy `/api` → 5174).
 
 ## Veri kaynakları (2026-12-08'de gerçek istekle test edildi)
@@ -23,6 +23,8 @@ Tamamen yerelde çalışan kişisel portföy takip uygulaması: fon, hisse, alt�
 | BIST hisse | **Yahoo Finance** `GET https://query1.finance.yahoo.com/v8/finance/chart/{KOD}.IS?range=5d&interval=1d` | JSON, `User-Agent` gerekli | ✅ `THYAO.IS regularMarketPrice 310.5` (15 dk gecikmeli). Günlük değişim için `chartPreviousClose` alanı. |
 | Yatırım / emeklilik fonu | **TEFAS (yeni API)** `POST https://www.tefas.gov.tr/api/funds/fonGnlBlgSiraliGetir` | JSON gövde: `{"fonTipi":"YAT"\|"EMK"\|"BYF","fonKodu":"TTE","basTarih":"YYYYMMDD","bitTarih":"YYYYMMDD","basSira":1,"bitSira":100000,"dil":"TR", …}`. Header'lar: `Content-Type: application/json`, `Origin`/`Referer: https://www.tefas.gov.tr/tr/fon-verileri`, tarayıcı UA | ✅ `TTE 2026-12-08 fiyat 0.895057`, önceki gün 0.915251. **Kısıtlar:** istek başına en fazla ~28 gün, yaklaşık 6 istek/dk (bkz. [pytefas](https://github.com/mirzazad/pytefas)). Eski `/api/DB/BindHistoryInfo` ve `fundturkey.com.tr` kapalı (ERR-006). `FonAnaliz.aspx` HTML'i bot korumasında (headless dahil reddediliyor). **Kullanmayın.** |
 | Özaydın | `ozaydin.com.tr` | — | Site açılıyor (200), ancak fiyat verisi sayfada yok/ajax korumalı. **Plana alınmadı.** Harem + doviz.com (`kapalicarsi`, `altinkaynak`, `odaci`, `venus` kaynakları da var) yeterli. |
+
+> **Aralık 2026:** Harem canlı soketi 15.12.2026'dan beri Turnstile doğrulaması istiyor, sunucudan 403 döner. Harem kaynağı artık `POST https://www.haremaltin.com/ajax/kur_degisim` (`tarih1=tarih2=bugün&miktar=1&kod=<KOD>&gun_sonu=1`) ile alınıyor: kayıt [0] dünün gün sonu, [1] son fiyat. Kodlar soketteki adlarla aynı; `PLATIN` yine kg/USD. Kod başına 60 sn önbellek, istekler sırayla. Resmî API yok; bu uç da kapanabilir, o zaman Truncgil devreye girer.
 
 doviz.com banka slugları (kur ve altın ortak): `akbank, albaraka-turk, alternatif-bank, altinkaynak, anadolubank, cepteteb, denizbank, enpara, fibabanka, garanti-bbva, halkbank, hsbc, ing-bank, isbankasi, kuveyt-turk, odeabank, qnb-finansbank, sekerbank, turkiye-finans, vakifbank, vakif-katilim, yapikredi, ziraat-bankasi, ziraat-katilim, emlak-katilim, dunya-katilim, getirfinans, papara, kapalicarsi, harem, merkez-bankasi` …
 
@@ -62,7 +64,7 @@ yatirim-takip/
     src/index.ts          # Fastify bootstrap, cron
     src/db.ts             # node:sqlite, migration
     src/routes/{assets,transactions,prices,portfolio,snapshots,settings}.ts
-    src/sources/harem.ts  # socket.io canlı fiyat store
+    src/sources/harem.ts  # Harem /ajax/kur_degisim, kod başına 60 sn önbellek
     src/sources/bank.ts   # doviz.com kur + altın scraper
     src/sources/yahoo.ts
     src/sources/tefas.ts  # yeni api/funds, rate limit kuyruğu

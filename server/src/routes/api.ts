@@ -10,6 +10,7 @@ import { haremStatus } from '../sources/harem.ts'
 import { FX, GOLD, BANK_GOLD } from '../catalog.ts'
 import { buildPortfolio, takeSnapshot } from '../services/summary.ts'
 import { refreshFund, resolvePrice } from '../services/prices.ts'
+import { kaynakTestiRoutes } from './kaynakTesti.ts'
 
 const SOURCE = z.string().regex(/^(harem|yahoo|tefas|bank:[a-z0-9-]+)$/)
 const AssetIn = z.object({
@@ -50,6 +51,7 @@ const getSettings = (): Record<string, string> =>
 
 export async function routes(app: FastifyInstance) {
   app.get('/api/health', async () => ({ ok: true, harem: haremStatus() }))
+  await app.register(kaynakTestiRoutes)
   app.get('/api/portfolio', buildPortfolio)
   // Dönem getirisi (hafta/ay/yıl). Gün, portföydeki önceki kapanıştan gelir.
   app.get<{ Querystring: { gun?: string } }>('/api/getiri', async (req) => {

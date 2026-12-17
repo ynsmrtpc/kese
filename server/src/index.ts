@@ -6,7 +6,6 @@ import { DatabaseSync } from 'node:sqlite'
 import { VARSAYILAN_AD, uygulamaAdi } from './ad.ts'
 import { resolve } from 'node:path'
 import { ZodError, z } from 'zod'
-import { startHarem } from './sources/harem.ts'
 import { routes } from './routes/api.ts'
 import { takeSnapshot } from './services/summary.ts'
 import { refreshAllFunds } from './services/prices.ts'
@@ -89,7 +88,7 @@ if (existsSync(dist)) {
     setHeaders: (res, path) => { if (/(sw\.js|\.webmanifest)$/.test(path)) res.setHeader('Cache-Control', 'no-cache') },
   })
   // Uygulamanın tanıdığı adresler 200, geri kalanı 404 durum koduyla aynı sayfayı döner (sayfa içinde "bulunamadı").
-  const SAYFALAR = new Set(['/', '/defter', '/piyasa', '/ayarlar'])
+  const SAYFALAR = new Set(['/', '/defter', '/piyasa', '/ayarlar', '/kaynaklar'])
   app.setNotFoundHandler((req, reply) => {
     if (req.url.startsWith('/api')) return reply.code(404).send({ error: 'Bulunamadı' })
     return reply.code(SAYFALAR.has(req.url.split('?')[0].replace(/\/$/, '') || '/') ? 200 : 404).sendFile('index.html')
@@ -98,7 +97,6 @@ if (existsSync(dist)) {
 
 if (!pinKurulu()) console.warn('Uyarı: .env dosyasında 6 haneli KESE_PIN yok; kasa açılamaz. Örnek: .env.example')
 
-startHarem()
 yedekAl() // kasa kilitliyken de alınabilir: dosya zaten şifreli
 await app.listen({ host: HOST, port: PORT })
 console.log(`Kese http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}  (kasa kilitli, parola bekleniyor)`)

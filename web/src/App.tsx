@@ -7,6 +7,7 @@ import Ledger from './pages/Ledger.tsx'
 import Market from './pages/Market.tsx'
 import SettingsPage from './pages/Settings.tsx'
 import NotFound from './pages/NotFound.tsx'
+import KaynakTesti from './pages/KaynakTesti.tsx'
 import AddSheet from './components/AddSheet.tsx'
 import { gizliAyarla, LiveDot, Mark } from './components/ui.tsx'
 import { kilitle } from './components/Kilit.tsx'
@@ -42,7 +43,7 @@ export default function App() {
   }, [settings?.theme, privacy])
 
   useEffect(() => {
-    const page = NAV.find((n) => n.to === pathname)?.title ?? 'Sayfa bulunamadı'
+    const page = NAV.find((n) => n.to === pathname)?.title ?? (pathname === '/kaynaklar' ? 'Fiyat kaynakları' : 'Sayfa bulunamadı')
     document.title = `${page} · ${ad}`
   }, [pathname, ad])
 
@@ -91,6 +92,7 @@ export default function App() {
             <Route path="/defter" element={<Ledger />} />
             <Route path="/piyasa" element={<Market />} />
             <Route path="/ayarlar" element={<SettingsPage />} />
+            <Route path="/kaynaklar" element={<KaynakTesti />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>

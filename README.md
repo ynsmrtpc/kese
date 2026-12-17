@@ -112,7 +112,7 @@ the new one, Ayarlar → Geri yükle (Settings → Restore).
 
 | Asset | Source |
 |---|---|
-| Free-market gold and currencies | Harem Altın (live connection); Truncgil when it drops |
+| Free-market gold and currencies | Harem Altın (the site's price endpoint, cached for 1 min); Truncgil when it fails |
 | Bank gold and currency rates | doviz.com |
 | BIST stocks and historical prices | Yahoo Finance |
 | Funds | TEFAS |

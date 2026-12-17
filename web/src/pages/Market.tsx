@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { Link } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { api, useApiMutation, useBanks, useMarket, useSettings, type Quote } from '../lib/api.ts'
 import { ago, price } from '../lib/format.ts'
@@ -32,6 +33,7 @@ export default function Market() {
         </div>
         <div className="flex items-center gap-4">
           {data && <LiveDot connected={data.harem.connected} />}
+          <Link to="/kaynaklar" className="text-[13px] font-semibold text-accent underline-offset-2 hover:underline">Kaynakları test et</Link>
           <div>
             <label htmlFor={addId} className="sr-only">Karşılaştırmaya banka ekle</label>
             <select id={addId} className="field h-10 w-52" value="" disabled={!settings} onChange={(e) => e.target.value && set([...selected, e.target.value])}>

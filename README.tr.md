@@ -107,7 +107,7 @@ vekil, `.env`'de `HOST=127.0.0.1`). Diğer ayarlar `.env.example` dosyasında a�
 
 | Varlık | Kaynak |
 |---|---|
-| Serbest piyasa altın ve döviz | Harem Altın (canlı bağlantı); kopunca Truncgil |
+| Serbest piyasa altın ve döviz | Harem Altın (sitenin fiyat ucu, 1 dk önbellekli); cevap vermezse Truncgil |
 | Banka altın ve döviz kurları | doviz.com |
 | BIST hisseleri ve geçmiş fiyatlar | Yahoo Finance |
 | Fonlar | TEFAS |
