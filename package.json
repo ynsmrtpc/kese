@@ -1,5 +1,7 @@
 {
   "name": "kese",
+  "version": "1.0.0",
+  "description": "Encrypted, self-hosted savings ledger for gold, currencies, BIST stocks and TEFAS funds in Turkey.",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -19,5 +21,29 @@
   "engines": {
     "node": ">=26.1"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "author": "ynsmrtpc",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ynsmrtpc/kese.git"
+  },
+  "homepage": "https://github.com/ynsmrtpc/kese#readme",
+  "bugs": {
+    "url": "https://github.com/ynsmrtpc/kese/issues"
+  },
+  "keywords": [
+    "portfolio-tracker",
+    "personal-finance",
+    "investment-tracker",
+    "savings",
+    "self-hosted",
+    "pwa",
+    "encryption",
+    "gold",
+    "altin",
+    "doviz",
+    "bist",
+    "tefas",
+    "turkey"
+  ]
 }
