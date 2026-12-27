@@ -1,0 +1,114 @@
+# Project status, read by Dolphin. Maintained by AI agents using the "dolphin" skill.
+version: 1
+updated_at: 2026-12-27T15:04:35Z
+summary: |
+  Kese; altın, döviz, BIST hissesi ve TEFAS fonlarını tek defterde toplayan, şifreli ve
+  kendi sunucunda çalışan kişisel birikim defteri. Güncel değeri, dönem kâr/zararını ve
+  bunun hangi varlıktan geldiğini gösterir; telefona uygulama olarak yüklenebilir.
+
+  Node, Fastify ve SQLite ile çalışan bir sunucu ile React arayüzünden oluşur. MIT lisanslıdır.
+status: active
+phase: 1.0.0 yayında
+focus: Harem Altın fiyat ucu 403 döndürüyor; serbest piyasa fiyatları yedek kaynaktan (Truncgil) geliyor
+milestones:
+  - id: m1
+    title: 1.0.0 sürümü
+    status: done
+tasks:
+  - id: t1
+    title: Portföy hesapları (ortalama maliyet, kâr/zarar, komisyon, satış)
+    status: done
+    priority: high
+    milestone: m1
+  - id: t2
+    title: Hediye ve miras kayıtları (maliyetsiz, kâr/zarara katılmaz)
+    status: done
+    milestone: m1
+  - id: t3
+    title: Banka kurları, BIST hisseleri ve TEFAS fonları için fiyat kaynakları
+    status: done
+    priority: high
+    milestone: m1
+  - id: t4
+    title: Serbest piyasa altın ve döviz için yedek kaynak (Truncgil)
+    status: done
+    milestone: m1
+  - id: t5
+    title: Şifreli kasa, 6 haneli parola, deneme sınırı ve otomatik kilit
+    status: done
+    priority: high
+    milestone: m1
+  - id: t6
+    title: Günlük şifreli yedek, JSON/CSV dışa aktarma ve JSON geri yükleme
+    status: done
+    milestone: m1
+  - id: t7
+    title: Özet, Defter, Piyasa ve Ayarlar ekranları ile kayıt ekleme
+    status: done
+    priority: high
+    milestone: m1
+  - id: t8
+    title: Dönem kâr/zararı ve değer geçmişi grafiği
+    status: done
+    milestone: m1
+    note: Altının geçmiş fiyatları tahminidir, arayüzde ≈ ile gösterilir
+  - id: t9
+    title: Telefona yüklenebilen uygulama (PWA), koyu tema ve tutarları gizleme
+    status: done
+    milestone: m1
+  - id: t10
+    title: Harem fiyatlarını canlı soket yerine kur_degisim ucundan alma
+    status: done
+    priority: high
+    milestone: m1
+    note: 17 Aralık 2026'da geçildi; uç 27 Aralık'ta 403 döndürüyor (t13)
+  - id: t11
+    title: Fiyat kaynaklarını tek tek deneyen test sayfası
+    status: done
+    milestone: m1
+  - id: t12
+    title: Türkçe ve İngilizce README, lisans ve GitHub sürümü
+    status: done
+    milestone: m1
+  - id: t13
+    title: Harem Altın 403 sorununu çözme ya da birincil kaynağı değiştirme
+    status: todo
+    priority: high
+    note: 27 Aralık 2026'da tek bir makineden denendi, 13 ürünün hiçbirinde fiyat gelmedi. Truncgil devrede olduğu için uygulama çalışıyor. Canlı sunucudan da denenmeli
+decisions:
+  - id: d1
+    title: Veriyi SQLite'ta tutmak (yerleşik node:sqlite)
+    reason: Veri tek bir yerel dosyada durur, native derleme gerekmez
+  - id: d2
+    title: Veritabanının tamamını AES-256-GCM ile şifrelemek
+    reason: Kasa dosyası ya da yedeği tek başına sızarsa içeriği okunamasın
+  - id: d3
+    title: Değerlemede alış fiyatını kullanmak
+    reason: Elden çıkarırken alınacak fiyat budur
+  - id: d4
+    title: Harem canlı soketini bırakmak
+    date: 2026-12-17
+    reason: Soket 15 Aralık 2026'dan beri tarayıcı doğrulaması istiyor ve sunucudan 403 dönüyor
+risks:
+  - id: r1
+    title: Fiyat kaynaklarının hiçbiri resmî API değil, habersiz değişebilir ya da kapanabilir
+    severity: high
+    mitigation: Truncgil yedeği, son bilinen fiyatın gösterilmesi ve kaynak testi sayfası
+  - id: r2
+    title: Parola unutulursa veriler geri açılamaz
+    severity: high
+    mitigation: Ayarlar'dan JSON dışa aktarıp güvenli bir yerde saklamak
+  - id: r3
+    title: Günlük yedekler kasayla aynı diskte duruyor
+    severity: normal
+    mitigation: Yedekleri ara sıra başka bir yere kopyalamak
+notes:
+  - id: n1
+    title: Çalıştırma
+    content: Node 26.1 ya da üstü gerekir. Ayarlar .env.example dosyasında açıklanmıştır
+  - id: n2
+    title: Planda olup 1.0.0'da bulunmayanlar
+    content: PLAN.md'de geçen TCMB yedek kuru ve USD ile gösterim kodda yok
+  - id: n3
+    title: Otomatik testlerin kapsamı
+    content: Birim testleri hesaplamaları ve kaynak okuyucuları kapsar; kasa, API ve arayüz için otomatik test yok
